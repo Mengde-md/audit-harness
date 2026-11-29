@@ -22,6 +22,8 @@ Python 3.11+ / FastAPI 后端及中文网页，支持完整项目审计、变更
 
 加上 `--json` 可输出完整的结构化报告，`--path-only` 可打印服务端保存的报告路径，优先选择 Markdown，其次选择 JSON。多次查询同一服务时，可将 `AUDIT_HARNESS_SERVER` 设为服务地址并省略 `--server`。两者都省略时，命令行默认连接本机 8000 端口。
 
+脚本等待已有任务时，可运行 `python -m app.cli.main watch --server http://127.0.0.1:8080 --audit-id AUDIT_ID --json`。命令结束时，标准输出中的 JSON 包含最终 `status`。`passed`、`failed`、`error` 和 `cancelled` 都会结束等待并返回退出码 `0`，脚本应读取 `status` 判断审计是否通过。等待超时返回退出码 `4`，可用同一任务 ID 再次查询。
+
 ## 离线测试
 
 安装开发依赖后，使用 `python -m pytest -q` 运行完整测试套件。测试使用模拟模型和沙箱调用，以及临时数据库。开发机无需启动 Docker、提供模型密钥或准备数据库服务即可运行这套测试。GitHub Actions 使用同一份依赖锁定文件和 pytest 命令。
