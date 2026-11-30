@@ -126,8 +126,12 @@ def _add_report_parser(subparsers: argparse._SubParsersAction) -> None:
     parser = subparsers.add_parser("report", help="show audit report summary")
     _add_server_argument(parser)
     parser.add_argument("--audit-id", required=True)
-    parser.add_argument("--json", action="store_true")
-    parser.add_argument("--path-only", action="store_true")
+    parser.add_argument("--json", action="store_true", help="print the full report as JSON")
+    parser.add_argument(
+        "--path-only",
+        action="store_true",
+        help="print the server-side report path (Markdown first). --json takes precedence",
+    )
 
 
 def _add_server_argument(parser: argparse.ArgumentParser) -> None:
