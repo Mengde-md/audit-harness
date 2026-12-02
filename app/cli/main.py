@@ -116,9 +116,16 @@ def _add_watch_parser(subparsers: argparse._SubParsersAction) -> None:
     parser = subparsers.add_parser("watch", help="poll audit task until completion")
     _add_server_argument(parser)
     parser.add_argument("--audit-id", required=True)
-    parser.add_argument("--interval", type=int, default=3)
-    parser.add_argument("--timeout", type=int, default=1800)
-    parser.add_argument("--json", action="store_true")
+    parser.add_argument(
+        "--interval", type=int, default=3, help="seconds between polls (default: %(default)s)"
+    )
+    parser.add_argument(
+        "--timeout",
+        type=int,
+        default=1800,
+        help="elapsed time limit in seconds, checked before polls (default: %(default)s)",
+    )
+    parser.add_argument("--json", action="store_true", help="print final status as JSON")
 
 
 def _add_report_parser(subparsers: argparse._SubParsersAction) -> None:

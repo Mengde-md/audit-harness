@@ -24,7 +24,7 @@ Python 3.11+ / FastAPI 后端及中文网页，支持完整项目审计、变更
 
 多次查询同一服务时，可将 `AUDIT_HARNESS_SERVER` 设为服务地址并省略 `--server`。两者都省略时，命令行默认连接本机 8000 端口。
 
-脚本等待已有任务时，可运行 `python -m app.cli.main watch --server http://127.0.0.1:8080 --audit-id AUDIT_ID --json`。命令结束时，标准输出中的 JSON 包含最终 `status`。`passed`、`failed`、`error` 和 `cancelled` 都会结束等待并返回退出码 `0`，脚本应读取 `status` 判断审计是否通过。等待超时返回退出码 `4`，可用同一任务 ID 再次查询。
+脚本等待已有任务时，可运行 `python -m app.cli.main watch --server http://127.0.0.1:8080 --audit-id AUDIT_ID --json`。命令结束时，标准输出中的 JSON 包含最终 `status`。`passed`、`failed`、`error` 和 `cancelled` 都会结束等待并返回退出码 `0`，脚本应读取 `status` 判断审计是否通过。`watch` 默认每次查询后等待 3 秒，等待时限为 1800 秒。可用 `--interval` 和 `--timeout` 调整，两者单位均为秒。时限在发起下一次查询前检查，已经发出的请求会先结束。等待超时返回退出码 `4`，可用同一任务 ID 再次查询。
 
 ## 离线测试
 
