@@ -22,7 +22,7 @@ Python 3.11+ / FastAPI 后端及中文网页，支持完整项目审计、变更
 
 加上 `--json` 可输出完整的结构化报告，`--path-only` 可打印服务端保存的报告路径，优先选择 Markdown，其次选择 JSON。路径指向服务端文件系统。同时传入两个选项时，`--json` 优先。
 
-多次查询同一服务时，可将 `AUDIT_HARNESS_SERVER` 设为服务地址并省略 `--server`。两者都省略时，命令行默认连接本机 8000 端口。
+多次查询同一服务时，可将 `AUDIT_HARNESS_SERVER` 设为服务地址。单次运行时指定 `--server` 可覆盖该环境变量。省略 `--server` 且环境变量未设置或为空时，命令行连接 `http://127.0.0.1:8000`。
 
 脚本等待已有任务时，可运行 `python -m app.cli.main watch --server http://127.0.0.1:8080 --audit-id AUDIT_ID --json`。命令结束时，标准输出中的 JSON 包含最终 `status`。`passed`、`failed`、`error` 和 `cancelled` 都会结束等待并返回退出码 `0`，脚本应读取 `status` 判断审计是否通过。`watch` 默认每次查询后等待 3 秒，等待时限为 1800 秒。可用 `--interval` 和 `--timeout` 调整，两者单位均为秒。时限在发起下一次查询前检查，已经发出的请求会先结束。等待超时返回退出码 `4`，可用同一任务 ID 再次查询。
 

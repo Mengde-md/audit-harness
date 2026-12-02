@@ -146,7 +146,7 @@ def _add_server_argument(parser: argparse.ArgumentParser) -> None:
     parser.add_argument(
         "--server",
         default=None,
-        help="Harness HTTP server, default uses AUDIT_HARNESS_SERVER or localhost",
+        help=f"server URL. Falls back to AUDIT_HARNESS_SERVER, then {DEFAULT_SERVER}",
     )
 
 
