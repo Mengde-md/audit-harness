@@ -217,10 +217,11 @@ def wait_for_audit(
             raise WatchTimeoutError(f"watch timed out after {timeout}s")
         data = client.get_status(audit_id)
         status = str(data.get("status", ""))
-        line = format_watch_tick(data, elapsed)
-        if emit_ticks and line != last_line:
-            print(line)
-            last_line = line
+        if emit_ticks:
+            line = format_watch_tick(data, elapsed)
+            if line != last_line:
+                print(line)
+                last_line = line
         if is_terminal_status(status):
             return data
         time.sleep(max(1, interval))

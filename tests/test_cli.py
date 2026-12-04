@@ -215,6 +215,19 @@ def test_cli_reports_http_status_without_echoing_response(monkeypatch, capsys, s
     assert output.err.splitlines() == ["Error", f"msg: HTTP {status}"]
 
 
+def test_cli_watch_json_skips_progress_formatting(monkeypatch, capsys):
+    def unexpected_tick(*args):
+        pytest.fail("JSON mode should skip the progress formatter")
+
+    monkeypatch.setattr("app.cli.main.format_watch_tick", unexpected_tick)
+    code = main(["watch", "--audit-id", "audit-1", "--json"], client=FakeClient())
+
+    assert code == 0
+    output = capsys.readouterr()
+    assert json.loads(output.out)["status"] == "passed"
+    assert output.err == ""
+
+
 def test_cli_json_outputs_raw_response(capsys):
     client = FakeClient()
 
