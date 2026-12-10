@@ -230,17 +230,17 @@ def wait_for_audit(
 def build_audit_payload(args: argparse.Namespace) -> dict[str, Any]:
     """Build the POST /audits request body from CLI arguments."""
     repo = Path(args.repo).expanduser()
-    if not repo.exists():
-        raise CliArgumentError(f"repo path does not exist: {repo}")
+    if not repo.is_dir():
+        raise CliArgumentError(f"repo path is not a directory: {repo}")
     api_doc_file = Path(args.api_doc_file).expanduser()
-    if not api_doc_file.exists():
-        raise CliArgumentError(f"api doc file does not exist: {api_doc_file}")
+    if not api_doc_file.is_file():
+        raise CliArgumentError(f"api doc file is not a file: {api_doc_file}")
     payload: dict[str, Any] = {
         "requester_id": args.requester_id,
         "repo": str(repo),
         "audit_mode": args.mode,
         "llm_policy": args.llm_policy,
-        "api_document_markdown": api_doc_file.read_text(encoding="utf-8"),
+        "api_document_markdown": _read_utf8_file(api_doc_file, "api doc"),
     }
     if args.llm_policy == "mock":
         payload["llm_mock_profile"] = "generic-agent"
@@ -250,13 +250,21 @@ def build_audit_payload(args: argparse.Namespace) -> dict[str, Any]:
         if not args.patch_file:
             raise CliArgumentError("change mode requires --patch-file")
         patch_file = Path(args.patch_file).expanduser()
-        if not patch_file.exists():
-            raise CliArgumentError(f"patch file does not exist: {patch_file}")
+        if not patch_file.is_file():
+            raise CliArgumentError(f"patch file is not a file: {patch_file}")
         payload["base_commit"] = args.base_commit
-        payload["patch"] = patch_file.read_text(encoding="utf-8")
+        payload["patch"] = _read_utf8_file(patch_file, "patch")
     elif args.patch_file or args.base_commit:
         raise CliArgumentError("full mode does not accept --patch-file or --base-commit")
     return payload
+
+
+def _read_utf8_file(path: Path, label: str) -> str:
+    """Read a CLI input file without leaking an uncaught filesystem error."""
+    try:
+        return path.read_text(encoding="utf-8")
+    except (OSError, UnicodeError):
+        raise CliArgumentError(f"{label} file cannot be read as UTF-8: {path}") from None
 
 
 if __name__ == "__main__":

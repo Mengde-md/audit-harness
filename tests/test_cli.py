@@ -103,6 +103,40 @@ def test_cli_audit_reads_patch_file_for_change_mode(tmp_path):
     assert client.created_payloads[0]["patch"] == "diff --git a/app.py b/app.py\n"
 
 
+def test_cli_audit_reports_api_doc_directory_without_traceback(tmp_path, capsys):
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    api_doc_dir = tmp_path / "api-docs"
+    api_doc_dir.mkdir()
+
+    code = main(
+        ["audit", "--repo", str(repo), "--api-doc-file", str(api_doc_dir)],
+        client=FakeClient(),
+    )
+
+    assert code == 2
+    output = capsys.readouterr()
+    assert output.out == ""
+    assert "api doc file is not a file" in output.err
+
+
+def test_cli_audit_reports_non_utf8_api_doc_without_traceback(tmp_path, capsys):
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    api_doc = tmp_path / "api.md"
+    api_doc.write_bytes(b"\xff")
+
+    code = main(
+        ["audit", "--repo", str(repo), "--api-doc-file", str(api_doc)],
+        client=FakeClient(),
+    )
+
+    assert code == 2
+    output = capsys.readouterr()
+    assert output.out == ""
+    assert "api doc file cannot be read as UTF-8" in output.err
+
+
 def test_cli_status_formats_task_status(capsys):
     client = FakeClient()
 
