@@ -98,9 +98,13 @@ def _add_audit_parser(subparsers: argparse._SubParsersAction) -> None:
     parser.add_argument("--base-commit", help="base revision, required only in change mode")
     parser.add_argument("--llm-policy", choices=("mock", "disabled"), default="mock")
     parser.add_argument("--requester-id", default="cli")
-    parser.add_argument("--wait", action="store_true")
-    parser.add_argument("--timeout", type=int, default=1800)
-    parser.add_argument("--json", action="store_true")
+    parser.add_argument("--wait", action="store_true", help="poll until the audit finishes")
+    parser.add_argument(
+        "--timeout", type=int, default=1800, help="wait limit in seconds with --wait (default: %(default)s)"
+    )
+    parser.add_argument(
+        "--json", action="store_true", help="print submission data or, with --wait, final status as JSON"
+    )
 
 
 def _add_status_parser(subparsers: argparse._SubParsersAction) -> None:
