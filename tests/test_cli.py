@@ -72,13 +72,14 @@ def test_cli_audit_builds_full_request(tmp_path, capsys):
     assert "audit_id: audit-1" in capsys.readouterr().out
 
 
-def test_cli_audit_reads_patch_file_for_change_mode(tmp_path):
+@pytest.mark.parametrize("encoding", ["utf-8", "utf-8-sig"])
+def test_cli_audit_reads_patch_file_for_change_mode(tmp_path, encoding):
     repo = tmp_path / "repo"
     repo.mkdir()
     api_doc = tmp_path / "api.md"
-    api_doc.write_text("# API", encoding="utf-8")
+    api_doc.write_text("# API", encoding=encoding)
     patch = tmp_path / "input.patch"
-    patch.write_text("diff --git a/app.py b/app.py\n", encoding="utf-8")
+    patch.write_text("diff --git a/app.py b/app.py\n", encoding=encoding)
     client = FakeClient()
 
     code = main(
@@ -100,6 +101,7 @@ def test_cli_audit_reads_patch_file_for_change_mode(tmp_path):
 
     assert code == 0
     assert client.created_payloads[0]["base_commit"] == "main"
+    assert client.created_payloads[0]["api_document_markdown"] == "# API"
     assert client.created_payloads[0]["patch"] == "diff --git a/app.py b/app.py\n"
 
 

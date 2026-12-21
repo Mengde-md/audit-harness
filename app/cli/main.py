@@ -266,7 +266,7 @@ def build_audit_payload(args: argparse.Namespace) -> dict[str, Any]:
 def _read_utf8_file(path: Path, label: str) -> str:
     """Read a CLI input file without leaking an uncaught filesystem error."""
     try:
-        return path.read_text(encoding="utf-8")
+        return path.read_text(encoding="utf-8-sig")
     except (OSError, UnicodeError):
         raise CliArgumentError(f"{label} file cannot be read as UTF-8: {path}") from None
 
