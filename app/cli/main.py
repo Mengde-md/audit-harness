@@ -216,19 +216,21 @@ def wait_for_audit(
     start = time.monotonic()
     last_line = ""
     while True:
-        elapsed = int(time.monotonic() - start)
-        if elapsed > timeout:
+        elapsed = time.monotonic() - start
+        if elapsed >= timeout:
             raise WatchTimeoutError(f"watch timed out after {timeout}s")
         data = client.get_status(audit_id)
         status = str(data.get("status", ""))
         if emit_ticks:
-            line = format_watch_tick(data, elapsed)
+            line = format_watch_tick(data, int(elapsed))
             if line != last_line:
                 print(line)
                 last_line = line
         if is_terminal_status(status):
             return data
-        time.sleep(max(1, interval))
+        remaining = timeout - (time.monotonic() - start)
+        if remaining > 0:
+            time.sleep(min(max(1, interval), remaining))
 
 
 def build_audit_payload(args: argparse.Namespace) -> dict[str, Any]:

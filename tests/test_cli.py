@@ -8,6 +8,22 @@ from app.cli.client import ApiError
 from app.cli.main import main
 
 
+def test_watch_caps_sleep_at_deadline(monkeypatch, capsys):
+    client = FakeClient()
+    client.status_responses = [{"status": "running"}]
+    clock = iter([0, 0, 0.5, 2])
+    sleeps = []
+    monkeypatch.setattr("app.cli.main.time.monotonic", lambda: next(clock))
+    monkeypatch.setattr("app.cli.main.time.sleep", sleeps.append)
+    code = main(
+        ["watch", "--audit-id", "audit-1", "--interval", "30", "--timeout", "2"],
+        client=client,
+    )
+    assert code == 4
+    assert sleeps == [1.5]
+    assert "timed out" in capsys.readouterr().err
+
+
 class FakeClient:
     def __init__(self) -> None:
         self.created_payloads = []
