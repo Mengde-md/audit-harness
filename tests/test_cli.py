@@ -290,6 +290,18 @@ def test_cli_json_outputs_raw_response(capsys):
     assert parsed["audit_id"] == "audit-1"
 
 
+def test_cli_server_trims_values_and_skips_blank_overrides(monkeypatch):
+    from app.cli.main import DEFAULT_SERVER, build_parser, resolve_server
+
+    args = build_parser().parse_args(["status", "--audit-id", "audit-1", "--server", "  "])
+    monkeypatch.setenv("AUDIT_HARNESS_SERVER", "  http://env.test  ")
+    assert resolve_server(args) == "http://env.test"
+    monkeypatch.setenv("AUDIT_HARNESS_SERVER", "  ")
+    assert resolve_server(args) == DEFAULT_SERVER
+    args.server = " http://cli.test "
+    assert resolve_server(args) == "http://cli.test"
+
+
 def test_cli_server_env_var_is_used(monkeypatch):
     monkeypatch.setenv("AUDIT_HARNESS_SERVER", "http://example.test")
 

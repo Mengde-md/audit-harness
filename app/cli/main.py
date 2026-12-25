@@ -156,7 +156,7 @@ def _add_server_argument(parser: argparse.ArgumentParser) -> None:
 
 def resolve_server(args: argparse.Namespace) -> str:
     """Resolve server from CLI argument, environment, or default."""
-    return args.server or os.getenv("AUDIT_HARNESS_SERVER") or DEFAULT_SERVER
+    return (args.server or "").strip() or os.getenv("AUDIT_HARNESS_SERVER", "").strip() or DEFAULT_SERVER
 
 
 def dispatch(args: argparse.Namespace, client: HarnessClient) -> str:
