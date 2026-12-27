@@ -302,6 +302,19 @@ def test_cli_server_trims_values_and_skips_blank_overrides(monkeypatch):
     assert resolve_server(args) == "http://cli.test"
 
 
+@pytest.mark.parametrize("command", ["status", "watch", "report"])
+def test_cli_trims_audit_id_and_rejects_blank_values(command, capsys):
+    from app.cli.main import build_parser
+
+    parser = build_parser()
+    args = parser.parse_args([command, "--audit-id", " audit-1\n"])
+    assert args.audit_id == "audit-1"
+    with pytest.raises(SystemExit) as error:
+        parser.parse_args([command, "--audit-id", "  "])
+    assert error.value.code == 2
+    assert "audit ID must not be blank" in capsys.readouterr().err
+
+
 def test_cli_server_env_var_is_used(monkeypatch):
     monkeypatch.setenv("AUDIT_HARNESS_SERVER", "http://example.test")
 

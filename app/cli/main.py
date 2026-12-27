@@ -107,11 +107,18 @@ def _add_audit_parser(subparsers: argparse._SubParsersAction) -> None:
     )
 
 
+def _audit_id(value: str) -> str:
+    value = value.strip()
+    if not value:
+        raise argparse.ArgumentTypeError("audit ID must not be blank")
+    return value
+
+
 def _add_status_parser(subparsers: argparse._SubParsersAction) -> None:
     """Register the status subcommand."""
     parser = subparsers.add_parser("status", help="show audit task status")
     _add_server_argument(parser)
-    parser.add_argument("--audit-id", required=True)
+    parser.add_argument("--audit-id", required=True, type=_audit_id)
     parser.add_argument("--json", action="store_true")
 
 
@@ -119,7 +126,7 @@ def _add_watch_parser(subparsers: argparse._SubParsersAction) -> None:
     """Register the watch subcommand."""
     parser = subparsers.add_parser("watch", help="poll audit task until completion")
     _add_server_argument(parser)
-    parser.add_argument("--audit-id", required=True)
+    parser.add_argument("--audit-id", required=True, type=_audit_id)
     parser.add_argument(
         "--interval", type=int, default=3, help="seconds between polls (default: %(default)s)"
     )
@@ -136,7 +143,7 @@ def _add_report_parser(subparsers: argparse._SubParsersAction) -> None:
     """Register the report subcommand."""
     parser = subparsers.add_parser("report", help="show audit report summary")
     _add_server_argument(parser)
-    parser.add_argument("--audit-id", required=True)
+    parser.add_argument("--audit-id", required=True, type=_audit_id)
     parser.add_argument("--json", action="store_true", help="print the full report as JSON")
     parser.add_argument(
         "--path-only",
