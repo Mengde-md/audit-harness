@@ -242,6 +242,8 @@ def wait_for_audit(
 
 def build_audit_payload(args: argparse.Namespace) -> dict[str, Any]:
     """Build the POST /audits request body from CLI arguments."""
+    if not args.repo.strip():
+        raise CliArgumentError("--repo must not be blank")
     repo = Path(args.repo).expanduser()
     if not repo.is_dir():
         raise CliArgumentError(f"repo path is not a directory: {repo}")

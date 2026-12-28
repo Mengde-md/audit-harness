@@ -60,6 +60,17 @@ class FakeClient:
         return self.report_response
 
 
+@pytest.mark.parametrize("repo", ["", "   "])
+def test_blank_repo_does_not_submit_current_directory(repo, tmp_path, capsys):
+    api_doc = tmp_path / "api.md"
+    api_doc.write_text("# API", encoding="utf-8")
+    client = FakeClient()
+    code = main(["audit", "--repo", repo, "--api-doc-file", str(api_doc)], client=client)
+    assert code == 2
+    assert "--repo must not be blank" in capsys.readouterr().err
+    assert not client.created_payloads
+
+
 def test_cli_audit_builds_full_request(tmp_path, capsys):
     repo = tmp_path / "repo"
     repo.mkdir()
