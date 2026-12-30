@@ -99,6 +99,16 @@ def test_cli_audit_builds_full_request(tmp_path, capsys):
     assert "audit_id: audit-1" in capsys.readouterr().out
 
 
+def test_change_mode_rejects_blank_base_commit(tmp_path, capsys):
+    doc = tmp_path / "api.md"
+    doc.write_text("# API", encoding="utf-8")
+    client = FakeClient()
+    args = ["audit", "--repo", str(tmp_path), "--api-doc-file", str(doc)]
+    assert main(args + ["--mode", "change", "--base-commit", "  "], client=client) == 2
+    assert "requires --base-commit" in capsys.readouterr().err
+    assert not client.created_payloads
+
+
 @pytest.mark.parametrize("encoding", ["utf-8", "utf-8-sig"])
 def test_cli_audit_reads_patch_file_for_change_mode(tmp_path, encoding):
     repo = tmp_path / "repo"
@@ -119,7 +129,7 @@ def test_cli_audit_reads_patch_file_for_change_mode(tmp_path, encoding):
             "--mode",
             "change",
             "--base-commit",
-            "main",
+            " main ",
             "--patch-file",
             str(patch),
         ],

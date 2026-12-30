@@ -260,14 +260,15 @@ def build_audit_payload(args: argparse.Namespace) -> dict[str, Any]:
     if args.llm_policy == "mock":
         payload["llm_mock_profile"] = "generic-agent"
     if args.mode == "change":
-        if not args.base_commit:
+        base_commit = (args.base_commit or "").strip()
+        if not base_commit:
             raise CliArgumentError("change mode requires --base-commit")
         if not args.patch_file:
             raise CliArgumentError("change mode requires --patch-file")
         patch_file = Path(args.patch_file).expanduser()
         if not patch_file.is_file():
             raise CliArgumentError(f"patch file is not a file: {patch_file}")
-        payload["base_commit"] = args.base_commit
+        payload["base_commit"] = base_commit
         payload["patch"] = _read_utf8_file(patch_file, "patch")
     elif args.patch_file or args.base_commit:
         raise CliArgumentError("full mode does not accept --patch-file or --base-commit")
