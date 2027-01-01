@@ -16,6 +16,8 @@ Python 3.11+ / FastAPI 后端及中文网页，支持完整项目审计、变更
 
 ## 用命令行查看报告
 
+提交审计前，请明确指定 `--repo`。要审计当前目录可写 `--repo .`，空字符串或全空格会被拒绝。使用 `--mode change` 时，同时提供 `--base-commit` 和 `--patch-file`，例如 `--base-commit main --patch-file changes.patch`。全量模式请省略这两个参数。
+
 在本机 8080 端口运行未启用站点访问码的开发实例时，可从仓库根目录使用项目虚拟环境的 Python 查询报告。将示例中的 `AUDIT_ID` 替换为实际审计 ID。已启用访问码的实例可在网页登录后查看报告。
 
     python -m app.cli.main report --server http://127.0.0.1:8080 --audit-id AUDIT_ID
